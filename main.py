@@ -26,7 +26,7 @@ OLLAMA_MODEL = "llama3.2"
 # This stays backend-only — it's returned to the frontend as a separate
 # "action" field, never inside the visible answer text, so the number is
 # never printed in the chat transcript.
-HUMAN_AGENT_NUMBER = "+918828640966"  # <-- replace with your real support number
+HUMAN_AGENT_NUMBER = "+91123456789"  # <-- replace with your real support number
 
 # Phrases that mean "connect me to a person" — expand this list to match
 # how your callers actually ask for this.
