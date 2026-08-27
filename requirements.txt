@@ -1,0 +1,13 @@
+scikit-learn
+requests
+fastapi
+uvicorn
+SpeechRecognition
+pyttsx3
+sounddevice
+numpy
+pydantic
+# Note: on Windows, voice_main.py uses PowerShell's built-in speech engine
+# instead of pyttsx3, so pyttsx3 is only actually needed on Mac/Linux.
+# The website (server.py) does NOT need SpeechRecognition/pyttsx3/sounddevice
+# at all — voice happens in the browser via the Web Speech API.

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "kb001",
+    "title": "How do I reset my password?",
+    "content": "To reset your password, open the app and tap 'Forgot Password' on the login screen. Enter your registered phone number, and you'll receive an OTP via SMS. Enter the OTP and choose a new password. If you don't receive the OTP within 2 minutes, tap 'Resend Code'."
+  },
+  {
+    "id": "kb002",
+    "title": "What are your business hours?",
+    "content": "Our support team is available Monday to Saturday, 9 AM to 8 PM IST. On Sundays and public holidays, you can still reach us through this automated assistant, and a human agent will follow up on the next working day if needed."
+  },
+  {
+    "id": "kb003",
+    "title": "How do I cancel or refund an order?",
+    "content": "You can cancel an order within 2 hours of placing it from the 'My Orders' section of the app. Once cancelled, refunds are processed within 5-7 business days to the original payment method. Orders that have already shipped cannot be cancelled but can be returned after delivery."
+  },
+  {
+    "id": "kb004",
+    "title": "How do I track my order?",
+    "content": "Go to 'My Orders' in the app and select the order you want to track. You'll see real-time status updates including dispatch, out for delivery, and delivered. You'll also get an SMS with tracking details once your order ships."
+  },
+  {
+    "id": "kb005",
+    "title": "How do I contact a human agent?",
+    "content": "If this assistant cannot resolve your issue, say 'talk to a person' or 'human agent' at any point during the call, and you will be transferred to our support team during business hours. Outside business hours, a ticket will be created and an agent will call you back."
+  },
+  {
+    "id": "kb006",
+    "title": "Is my payment information secure?",
+    "content": "Yes. We do not store your card details on our servers. All payments are processed through PCI-DSS compliant payment gateways with end-to-end encryption."
+  }
+]

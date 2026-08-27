@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support Line — AI Voice Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1B2430;
+    --navy-deep: #131A24;
+    --brass: #C9A227;
+    --brass-dim: #8f7420;
+    --ivory: #EDE9E0;
+    --teal: #3A6B65;
+    --coral: #C1533B;
+    --line: rgba(237, 233, 224, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--navy-deep);
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(201, 162, 39, 0.08), transparent 60%);
+    color: var(--ivory);
+    font-family: 'IBM Plex Sans', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px 32px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(28px, 5vw, 40px);
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .sub {
+    color: rgba(237, 233, 224, 0.55);
+    font-size: 14px;
+    margin-bottom: 40px;
+    text-align: center;
+    max-width: 440px;
+  }
+
+  .console {
+    width: 100%;
+    max-width: 480px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    padding: 32px 28px 24px;
+  }
+
+  .status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(237, 233, 224, 0.45);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 16px;
+    margin-bottom: 28px;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--teal);
+    margin-right: 6px;
+  }
+  .status-dot.live { background: var(--coral); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  .receiver-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 8px 0 28px;
+  }
+
+  .receiver {
+    position: relative;
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #2a3646, var(--navy) 70%);
+    border: 1px solid rgba(201, 162, 39, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.2s ease;
+  }
+  .receiver:hover { transform: scale(1.03); border-color: var(--brass); }
+  .receiver:active { transform: scale(0.97); }
+  .receiver:focus-visible { outline: 2px solid var(--brass); outline-offset: 4px; }
+
+  .receiver svg { width: 44px; height: 44px; fill: var(--brass); }
+
+  .ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid var(--coral);
+    opacity: 0;
+  }
+  .receiver.listening .ring {
+    animation: pulse 1.4s ease-out infinite;
+  }
+  .receiver.listening { border-color: var(--coral); }
+  .receiver.listening svg { fill: var(--coral); }
+  .receiver.speaking { border-color: var(--teal); }
+  .receiver.speaking svg { fill: var(--teal); }
+
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(1.55); opacity: 0; }
+  }
+
+  .hint {
+    text-align: center;
+    font-size: 12px;
+    color: rgba(237, 233, 224, 0.4);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 28px;
+  }
+
+  .log {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    max-height: 320px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .entry { font-size: 14px; line-height: 1.5; }
+  .entry .who {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 3px;
+  }
+  .entry.caller .who { color: var(--brass); }
+  .entry.assistant .who { color: var(--teal); }
+  .entry p { margin: 0; color: var(--ivory); }
+
+  .type-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 22px;
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+
+  .type-row input {
+    flex: 1;
+    background: var(--navy);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 10px 12px;
+    color: var(--ivory);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+  }
+  .type-row input:focus { outline: 1px solid var(--brass); border-color: var(--brass); }
+
+  .type-row button {
+    background: transparent;
+    border: 1px solid var(--brass-dim);
+    color: var(--brass);
+    border-radius: 3px;
+    padding: 0 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+  }
+  .type-row button:hover { border-color: var(--brass); }
+
+  .call-btn {
+    display: inline-block;
+    margin-top: 8px;
+    background: var(--coral);
+    color: var(--ivory);
+    border: none;
+    border-radius: 3px;
+    padding: 9px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .call-btn:hover { opacity: 0.85; }
+
+  .footnote {
+    margin-top: 28px;
+    font-size: 11px;
+    color: rgba(237, 233, 224, 0.3);
+    text-align: center;
+    max-width: 440px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="eyebrow">Techvyana Support Line</div>
+  <h1>Speak, and it answers.</h1>
+  <p class="sub">Press the receiver and ask about your order, your account, or anything else — the line stays open until you stop talking.</p>
+
+  <div class="console">
+    <div class="status-row">
+      <span><span class="status-dot" id="statusDot"></span><span id="statusText">Standby</span></span>
+      <span id="modelTag">llama3.2 · local</span>
+    </div>
+
+    <div class="receiver-wrap">
+      <button class="receiver" id="receiverBtn" aria-label="Press to talk">
+        <div class="ring"></div>
+        <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24 11.36 11.36 0 0 0 3.58.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.58 1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+      </button>
+    </div>
+    <div class="hint" id="hintText">Press to talk</div>
+
+    <div class="log" id="log"></div>
+
+    <div class="type-row">
+      <input type="text" id="textInput" placeholder="…or type your question and press Enter">
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <p class="footnote">Order lookups check order IDs like 1001–1004 (sample data). Speech runs through your browser; answers are generated locally via Ollama.</p>
+
+<script>
+const receiverBtn = document.getElementById('receiverBtn');
+const statusDot = document.getElementById('statusDot');
+const statusText = document.getElementById('statusText');
+const hintText = document.getElementById('hintText');
+const logEl = document.getElementById('log');
+const textInput = document.getElementById('textInput');
+const sendBtn = document.getElementById('sendBtn');
+
+function addEntry(who, text) {
+  const div = document.createElement('div');
+  div.className = 'entry ' + (who === 'You' ? 'caller' : 'assistant');
+  div.innerHTML = `<span class="who">${who}</span><p></p>`;
+  div.querySelector('p').textContent = text;
+  logEl.appendChild(div);
+  logEl.scrollTop = logEl.scrollHeight;
+  return div;
+}
+
+function addCallButton(number) {
+  // A real, clickable link is required — browsers silently block tel:
+  // navigation triggered from code (e.g. after speech finishes) since
+  // it isn't a direct user gesture. The number lives only in this link's
+  // href, never as visible/spoken text in the transcript.
+  const div = document.createElement('div');
+  div.className = 'entry assistant';
+  const link = document.createElement('a');
+  link.href = 'tel:' + number;
+  link.className = 'call-btn';
+  link.textContent = 'Call Support Now';
+
+  const note = document.createElement('p');
+  note.style.fontSize = '11px';
+  note.style.color = 'rgba(237, 233, 224, 0.4)';
+  note.style.marginTop = '8px';
+  note.textContent = 'On a phone this opens your dialer directly. On a desktop, it only works if you have a calling app (like Skype or Teams) set as your default — otherwise nothing visibly happens when clicked.';
+
+  div.appendChild(link);
+  div.appendChild(note);
+  logEl.appendChild(div);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function setState(state) {
+  receiverBtn.classList.remove('listening', 'speaking');
+  if (state === 'listening') {
+    receiverBtn.classList.add('listening');
+    statusDot.classList.add('live');
+    statusText.textContent = 'Listening…';
+    hintText.textContent = 'Speak now — it will stop when you pause';
+  } else if (state === 'speaking') {
+    receiverBtn.classList.add('speaking');
+    statusDot.classList.remove('live');
+    statusText.textContent = 'Responding…';
+    hintText.textContent = 'Assistant is speaking';
+  } else if (state === 'thinking') {
+    statusDot.classList.remove('live');
+    statusText.textContent = 'Looking that up…';
+    hintText.textContent = 'Generating a reply — local models can take a moment';
+  } else {
+    statusDot.classList.remove('live');
+    statusText.textContent = 'Standby';
+    hintText.textContent = 'Press to talk';
+  }
+}
+
+let isProcessing = false;
+let priorTurns = 0; // how many exchanges happened before this message
+
+async function sendMessage(text) {
+  if (!text.trim() || isProcessing) return;
+  isProcessing = true;
+  receiverBtn.disabled = true;
+  addEntry('You', text);
+  setState('thinking');
+  try {
+    const res = await fetch('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, prior_turns: priorTurns })
+    });
+    const data = await res.json();
+    addEntry('Assistant', data.answer);
+    speak(data.answer);
+    if (data.action && data.action.type === 'call') {
+      addCallButton(data.action.number);
+    }
+    priorTurns++;
+  } catch (err) {
+    addEntry('Assistant', 'Sorry, I could not reach the server. Is it running?');
+    setState('idle');
+  } finally {
+    isProcessing = false;
+    receiverBtn.disabled = false;
+  }
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) { setState('idle'); return; }
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.onstart = () => setState('speaking');
+  utter.onend = () => setState('idle');
+  utter.onerror = () => setState('idle');
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utter);
+}
+
+function dialNumber(number) {
+  window.location.href = 'tel:' + number;
+}
+
+// --- Speech recognition (browser-native, listens until you pause) ---
+const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let silenceTimer = null;
+let accumulatedTranscript = '';
+const SILENCE_MS = 1600; // how long a pause must last before we consider you done
+
+if (SpeechRecognitionAPI) {
+  recognition = new SpeechRecognitionAPI();
+  recognition.lang = 'en-US';
+  recognition.continuous = true;      // keep listening across short pauses
+  recognition.interimResults = true;  // so we can detect activity and reset the pause timer
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    accumulatedTranscript = '';
+    setState('listening');
+  };
+
+  recognition.onresult = (event) => {
+    // Rebuild the full transcript from all results seen so far this session
+    let combined = '';
+    for (let i = 0; i < event.results.length; i++) {
+      combined += event.results[i][0].transcript;
+    }
+    accumulatedTranscript = combined;
+
+    // Any new speech (final or interim) resets the "you've stopped talking" timer
+    clearTimeout(silenceTimer);
+    silenceTimer = setTimeout(() => {
+      recognition.stop();
+    }, SILENCE_MS);
+  };
+
+  recognition.onerror = (event) => {
+    if (event.error === 'no-speech') {
+      addEntry('Assistant', "Didn't catch that — press the receiver and try again.");
+    }
+    clearTimeout(silenceTimer);
+    setState('idle');
+  };
+
+  recognition.onend = () => {
+    clearTimeout(silenceTimer);
+    if (accumulatedTranscript.trim()) {
+      sendMessage(accumulatedTranscript);
+    } else if (!receiverBtn.classList.contains('speaking')) {
+      setState('idle');
+    }
+  };
+
+  receiverBtn.addEventListener('click', () => {
+    window.speechSynthesis.cancel();
+    recognition.start();
+  });
+} else {
+  hintText.textContent = 'Voice input needs Chrome or Edge — you can still type below';
+  receiverBtn.disabled = true;
+  receiverBtn.style.opacity = '0.4';
+  receiverBtn.style.cursor = 'not-allowed';
+}
+
+sendBtn.addEventListener('click', () => {
+  sendMessage(textInput.value);
+  textInput.value = '';
+});
+textInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    sendMessage(textInput.value);
+    textInput.value = '';
+  }
+});
+</script>
+</body>
+</html>
